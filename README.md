@@ -1,6 +1,6 @@
 # mdu
 
-GitHub Pages action to render Markdown documentation with [MDU](https://github.com/capjan/markdown-util) and publish it.
+GitHub Pages action to render Markdown documentation with [MDU](https://github.com/capjan/mdu) and publish it.
 
 ## Quick start
 
@@ -11,10 +11,12 @@ GitHub Pages action to render Markdown documentation with [MDU](https://github.c
 name: Publish docs
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
       - 'docs/**'
+      - '.github/workflows/publish.yml'
 
 permissions:
   contents: read
@@ -30,7 +32,7 @@ jobs:
       - uses: capjan/mdu-action@v1
 ```
 
-The workflow runs only when files under `docs/` change. The action checks out the repository, renders `docs` to `site` with the pinned MDU Docker image, and deploys the result. If your folder is named `Docs`, change the path filter to `Docs/**` and set the action input:
+Push the workflow to `main` to publish the first build. Changes to `docs/` or the workflow trigger another build. You can also select **Actions → Publish docs → Run workflow**. The action checks out the repository, renders `docs` to `site` with the latest MDU Docker image by default, and deploys the result. If your folder is named `Docs`, change the path filter to `Docs/**` and set the action input:
 
 ```yaml
         with:
@@ -38,6 +40,14 @@ The workflow runs only when files under `docs/` change. The action checks out th
 ```
 
 The job must run on a Linux runner with Docker installed. GitHub-hosted `ubuntu-latest` runners meet this requirement.
+
+To keep the renderer version fixed across builds, choose a published Docker tag and add it to the action step. For example:
+
+```yaml
+      - uses: capjan/mdu-action@v1
+        with:
+          mdu-version: '5.1.0'
+```
 
 ## Inputs
 
